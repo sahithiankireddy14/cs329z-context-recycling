@@ -60,7 +60,9 @@ The work has four steps. We **measure** rereads in public SWE-bench Verified tra
 | `artifacts/` | Archived results: measurement (`v4`), replay (`v5`), current harnesses and end to end runs (`final`) |
 | `tests/` | Unit and regression tests |
 
-## 1. Setup
+## How to reproduce
+
+### 1. Setup
 
 You need Python 3.11 or newer. The end to end runs also need Python 3.12, Docker, the AWS CLI and an OpenRouter API key.
 
@@ -82,20 +84,7 @@ external/SWE-agent/.venv/bin/pip install -e external/SWE-agent 'swebench==5.0.2'
 
 For steps that call a model, copy `.env.example` to `.env` and set `OPENROUTER_API_KEY`.
 
-## 2. Verify the archived results (offline, about a minute)
-
-No API key, downloads or Docker needed.
-
-```bash
-python -m pytest -q
-python scripts/verify_results_v4.py
-python scripts/verify_results_v5.py
-python scripts/verify_results_final.py
-```
-
-These check the archive checksums, recompute the measurement and replay summaries from the saved model answers, and check the zoom in probe numbers.
-
-## 3. Recompute the end to end and compaction results (no API calls)
+### 2. Recompute the end to end and compaction results from the archived runs (no API calls)
 
 ```bash
 tar -xzf artifacts/final/e2e_runs.tar.gz
@@ -110,7 +99,7 @@ git diff --exit-code e2e/
 
 The last command confirms the regenerated summaries match the committed ones.
 
-## 4. Rebuild the measurements from public trajectories (no API calls)
+### 3. Rebuild the measurements from public trajectories (no API calls)
 
 The 2024 SWE-agent GPT-4 run (496 trajectories):
 
@@ -124,32 +113,33 @@ python -m context_recycling.cli detect \
   --events data/processed/sweagent_gpt4_full_v4.jsonl \
   --output results/sweagent_full_candidates_v4.jsonl
 cp artifacts/v4/sweagent_full_*_predictions_v4.jsonl results/
-bash scripts/check_saved_v4_results.sh
+python scripts/audit_trajectory_evidence.py
+python scripts/summarize_classifier_results.py
 python scripts/check_history_processor.py
 python scripts/build_replay_cases.py
 python scripts/fetch_view_size_expansions.py
 ```
 
-The current full history harnesses (Table 4 in the paper):
+The current full history harnesses (result 5):
 
 ```bash
 bash scripts/download_public_runs.sh
 python scripts/current_harness_rereads.py
 ```
 
-## 5. Rerun the experiments that call models
+### 4. Rerun the experiments that call models
 
 Each runner stops at its `--budget` (USD) and resumes where it left off.
 
 | Experiment | Command |
 |---|---|
 | LLM judges | `RUN_RESULTS_DIR=results/fresh_v4 bash scripts/run_full_classifier_comparison.sh` |
-| Cause replay (Table 2) | see below |
-| Budget sweep probe (Figure 1) | `external/SWE-agent/.venv/bin/python e2e/compaction/probe_budget_sweep.py --per-task 4 --budget 7` |
-| Fix end to end | `python e2e/run_e2e.py --budget 60` |
-| Compaction | `python e2e/compaction/run_compaction.py --name gpt41 --arms full,truncate,valid_views,summarize,summarize_views --tasks 17 --tasks-file e2e/compaction/tasks_compaction.json --budget 60` |
-| Zoom in recall probe | `python scripts/probe_current_harness.py --probe anchor --budget 15` |
-| Zoom in next action replay | `python scripts/probe_zoomin_cause.py --budget 15` |
+| Cause replay (result 1) | see below |
+| Recall probe (result 2) | `external/SWE-agent/.venv/bin/python e2e/compaction/probe_budget_sweep.py --per-task 4 --budget 7` |
+| Fix end to end (result 3) | `python e2e/run_e2e.py --budget 60` |
+| Compaction (result 4) | `python e2e/compaction/run_compaction.py --name gpt41 --arms full,truncate,valid_views,summarize,summarize_views --tasks 17 --tasks-file e2e/compaction/tasks_compaction.json --budget 60` |
+| Zoom in recall probe (result 5) | `python scripts/probe_current_harness.py --probe anchor --budget 15` |
+| Zoom in next action replay (result 5) | `python scripts/probe_zoomin_cause.py --budget 15` |
 
 Cause replay (run `baseline` first so identical prompts reuse its answer):
 
@@ -160,15 +150,3 @@ python scripts/run_replay_experiments.py --cases results/replay/cases.json $M --
   --conditions full_history,restore_prev,move_closer,remove_detour,status_note,restore_status_note,view_size
 python scripts/analyze_replay.py
 ```
-
-## Where each result comes from
-
-| Result | Output file |
-|---|---|
-| Table 2 and the 2.6x | `artifacts/v5/replay_summary.json` |
-| Figure 1 | `e2e/compaction/probe_sweep_summary_gpt41.json` |
-| Fix, 11 to 1 and 83% | `e2e/remaining_rereads_gpt41.json` |
-| Table 3, compaction | `e2e/compaction/summary_gpt41.json` |
-| Table 4, zoom ins | `artifacts/final/current_harnesses/summary.json` |
-| Zoom in recall probe | `artifacts/final/current_harnesses/probe_anchor_summary.json` |
-| Zoom in next action replay | `artifacts/final/current_harnesses/zoomin_cause_runs.jsonl` |
