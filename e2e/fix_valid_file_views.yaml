@@ -1,0 +1,4 @@
+agent:
+  history_processors:
+    - type: valid_file_views
+      n: 5

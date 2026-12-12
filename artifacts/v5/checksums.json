@@ -1,0 +1,15 @@
+{
+ "annotation_packet.md": "024f45156830f817f0ded2f62f95148b8df043f9c840082624159b823c456aea",
+ "annotation_sheet.csv": "e354099e9c9c8a7491b966df1bd04bf0b56f28093ecdfe0badec8197ff586d0b",
+ "cases.json": "ae1bdedc27ca0dd6b56e9d9229c7515c9d493b9677da12bd045918fddf55312e",
+ "fileview_index.json": "6935660cb0a9443254292c73db5796a1168f9ebf8aca9734d5ffc6642155e1db",
+ "history_processor_check.json": "4e1b353bac18a3ef1c151a612d8d970154644222957eb173df911a77b77db4ff",
+ "replay_run_v5_manifest.json": "93645a3daea0d6a04ea683ced51c1ca7248decfad6208838cb55d63eaee9624d",
+ "replay_runs.jsonl.gz": "9870c13842a448ba0ae8abffc3138798ddc98f7d308b786553e75e9cd2147c82",
+ "replay_summary.json": "348a0b0d8ba4da4c70af5b3bf020f121be4a35738120b7a369fc01205a1121d1",
+ "replay_summary_offline.json": "0eb454e0f236c07ecb14504bee803a5dff5aa5fe48e80cb091359683ed956350",
+ "replay_tables.md": "31f590d96a2da57089c5759cf8e2dee8247ac3d593b3ad11c23374fecdc10808",
+ "runs_gpt4omini_t1.jsonl.gz": "34ccbda0f8bfbd2b25d939bc2624754c737cd2d8e80b38146f8cc413bc3cccd9",
+ "swebench_verified_base_commits.json": "84f83e6f8d894953a3646beeb7687220b5109f501add0ef6faf711942e79fdbc",
+ "view_size_expansions.json": "a91d3859f9aaa2521d27cf8c607a557faaf29adfdbffae754897ad80d6d3567c"
+}

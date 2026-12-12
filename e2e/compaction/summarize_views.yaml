@@ -1,0 +1,9 @@
+agent:
+  history_processors:
+    - type: budget_summarize_views
+      max_chars: 32000
+      keep_recent_chars: 16000
+      keep_views_chars: 8000
+      model: openrouter/openai/gpt-4.1
+    - type: cache_control
+      last_n_messages: 2

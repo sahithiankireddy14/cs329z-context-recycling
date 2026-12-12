@@ -14,3 +14,18 @@ build/
 dist/
 cs329z_project_proposal.pdf
 CS329Z_Midterm_Report*.pdf
+external/
+e2e/runs/
+e2e/compaction/runs/
+e2e/eval/
+e2e/compaction/eval/
+*.log
+reports/final_paper/*.aux
+reports/final_paper/*.bbl
+reports/final_paper/*.blg
+reports/final_paper/*.out
+*.pdf
+!Context recycling in coding agents.pdf
+
+reports/final_paper/
+!cs329z_project_proposal.pdf

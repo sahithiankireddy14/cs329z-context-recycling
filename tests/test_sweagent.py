@@ -61,7 +61,6 @@ def test_comment_only_action_is_not_a_shell_command() -> None:
     assert event.command is None
 
 
-
 def test_failed_edit_preserves_response_but_discards_proposed_lines():
     payload = {'trajectory': [{'action': 'edit 1:1\nnew\nend_of_edit',
         'response': 'try edit', 'thought': 'fix',

@@ -1,0 +1,23 @@
+{
+ "version": 5,
+ "source_trajectories": "SWE-bench Verified 20240402_sweagent_gpt4 (gpt-4-1106-preview), 496 trajectories",
+ "replayed_history_processor": "SWE-agent Last5Observations (inferred; see history_processor_check.json)",
+ "replay_models_note": "gpt-4-1106-preview is not available on OpenRouter; replays use openai/gpt-4.1 (T=0, 1 sample) and openai/gpt-4o-mini (T=1.0, 5 samples). Baseline-only runs: gpt-4o-2024-05-13 (partial), gpt-4o-mini T=0, gpt-4.1-mini T=0.",
+ "cases": "122 consensus-redundant file views + 60 seeded (329) consensus-legitimate file-view controls",
+ "api_calls_including_duplicates": {
+  "openai/gpt-4.1@T0.0": 2067,
+  "openai/gpt-4o-2024-05-13@T0.0": 121,
+  "openai/gpt-4o-mini@T0.0": 182,
+  "openai/gpt-4.1-mini@T0.0": 182,
+  "openai/gpt-4o-mini@T1.0": 18315
+ },
+ "api_cost_usd_including_duplicates": {
+  "openai/gpt-4.1@T0.0": 37.85,
+  "openai/gpt-4o-2024-05-13@T0.0": 8.58,
+  "openai/gpt-4o-mini@T0.0": 0.31,
+  "openai/gpt-4.1-mini@T0.0": 0.56,
+  "openai/gpt-4o-mini@T1.0": 29.1
+ },
+ "duplicate_note": "The gpt-4o-mini T=1 sweep ran twice concurrently by mistake; analysis keeps the first row per (case, condition, model, sample, temperature).",
+ "conditions_identical_to_baseline": "Rows with identical_to_baseline=true reuse the baseline answer because the prompt was byte-identical (e.g. restoring an already-visible view)."
+}

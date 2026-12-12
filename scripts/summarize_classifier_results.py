@@ -1,4 +1,3 @@
-"""Recompute v4 results and evidence groups from saved model predictions."""
 import json
 from collections import Counter
 from pathlib import Path

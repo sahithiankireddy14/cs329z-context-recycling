@@ -1,4 +1,3 @@
-"""Print real trace evidence or archived results for a live IDE walkthrough."""
 import argparse
 import json
 from pathlib import Path

@@ -25,7 +25,6 @@ if original != recomputed:
     raise ValueError('Archived predictions did not reproduce the saved comparison exactly.')
 print('Archive checksums verified; saved comparison reproduced exactly.')
 PY
-"$task_python" scripts/write_results_readme.py
 "$task_python" scripts/verify_results_v4.py
 bash -n scripts/run_full_classifier_comparison.sh scripts/check_saved_v4_results.sh
-printf '%s\n' 'Results archive and README generated successfully.'
+printf '%s\n' 'Results archive generated successfully.'

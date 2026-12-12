@@ -1,4 +1,3 @@
-"""Verify the report's v4 archive offline without modifying archived evidence."""
 from collections import Counter
 import hashlib
 import json

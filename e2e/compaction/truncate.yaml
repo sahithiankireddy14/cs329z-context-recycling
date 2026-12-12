@@ -1,0 +1,6 @@
+agent:
+  history_processors:
+    - type: budget_truncate
+      max_chars: 32000
+    - type: cache_control
+      last_n_messages: 2

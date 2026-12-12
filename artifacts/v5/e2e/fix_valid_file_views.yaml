@@ -1,0 +1,6 @@
+# Arm B: SWE-agent 0.7 config with the context-recycling fix (keep still-valid file views).
+# Use together with external/SWE-agent/config/sweagent_0_7/07.yaml (arm A = 07.yaml alone).
+agent:
+  history_processors:
+    - type: valid_file_views
+      n: 5

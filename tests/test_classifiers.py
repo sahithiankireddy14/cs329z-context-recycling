@@ -53,7 +53,6 @@ def test_openrouter_llm_payload_has_strict_three_label_schema() -> None:
     assert payload["temperature"] == 0
 
 
-
 def test_classifier_payload_preserves_full_future_and_preceding_context():
     from dataclasses import replace
     base = make_candidate()
@@ -61,7 +60,7 @@ def test_classifier_payload_preserves_full_future_and_preceding_context():
         Event('t', 5, 'edit_file', target='a.py')),
         preceding=(Event('t', 0, 'control', metadata={'thought': 'setup'}),),
         evidence={'version': 4})
-    state = JevClassifier._state(candidate)
+    state = JevClassifier.event_state(candidate)
     assert state['preceding_events'][0]['thought'] == 'setup'
     assert len(state['following_events']) == 2
     assert state['trajectory_evidence']['version'] == 4

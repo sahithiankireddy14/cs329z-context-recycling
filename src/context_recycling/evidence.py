@@ -1,4 +1,3 @@
-"""Retrospective trace evidence. These features do not assign usefulness labels."""
 from __future__ import annotations
 
 from .models import Event
@@ -7,12 +6,12 @@ READS = {"view_file", "read_file", "open_file"}
 MUTATIONS = {"edit_file", "write_file", "apply_patch", "create_file"}
 
 
-def _lines(event: Event) -> dict[str, str]:
+def lines(event: Event) -> dict[str, str]:
     value = event.metadata.get("line_contents")
     return value if isinstance(value, dict) else {}
 
 
-def _numbers(keys: set[str]) -> list[int]:
+def numbers(keys: set[str]) -> list[int]:
     return sorted(int(key) for key in keys)
 
 
@@ -21,7 +20,7 @@ def build_evidence(trajectory: list[Event], previous_index: int, current_index: 
     between = trajectory[previous_index + 1:current_index]
     after = trajectory[current_index + 1:]
     same_file = current.tool in READS and bool(current.target)
-    a, b = _lines(previous), _lines(current)
+    a, b = lines(previous), lines(current)
     shared = set(a) & set(b)
     unchanged = {key for key in shared if a[key] == b[key]}
     changed = shared - unchanged
@@ -33,9 +32,6 @@ def build_evidence(trajectory: list[Event], previous_index: int, current_index: 
                  if event.metadata.get("mutation_status", "unknown") == status]
         for status in ("succeeded", "failed", "unknown")
     }
-    # Keep only observations from the current known file revision. Line numbers
-    # can move after edits; invalidate the old map before adding an applied edit's
-    # returned window. Failed proposed edits must never update this map.
     seen: dict[str, str] = {}
     invalidated_at = None
     prior_views = []
@@ -50,9 +46,9 @@ def build_evidence(trajectory: list[Event], previous_index: int, current_index: 
                 seen.clear()
                 invalidated_at = event.step
                 if status == "succeeded":
-                    seen.update(_lines(event))
+                    seen.update(lines(event))
             elif event.tool in READS:
-                seen.update(_lines(event))
+                seen.update(lines(event))
                 prior_views.append(event.step)
 
     equality = {}
@@ -95,10 +91,10 @@ def build_evidence(trajectory: list[Event], previous_index: int, current_index: 
         result["line_delta"] = {
             "available": bool(a) and bool(b),
             "previous_line_count": len(a), "current_line_count": len(b),
-            "shared_lines": _numbers(shared),
-            "unchanged_shared_lines": _numbers(unchanged),
-            "changed_shared_lines": _numbers(changed),
-            "new_to_previous_window_lines": _numbers(added),
+            "shared_lines": numbers(shared),
+            "unchanged_shared_lines": numbers(unchanged),
+            "changed_shared_lines": numbers(changed),
+            "new_to_previous_window_lines": numbers(added),
             "current_coverage_by_previous": len(shared) / len(b) if b else None,
             "all_current_lines_repeat_previous": bool(b) and set(b) <= unchanged,
             "same_numbered_window": bool(a) and bool(b) and set(a) == set(b),
@@ -106,10 +102,10 @@ def build_evidence(trajectory: list[Event], previous_index: int, current_index: 
         result["history_line_delta"] = {
             "available": bool(b),
             "history_invalidated_at_step": invalidated_at,
-            "not_observed_since_last_known_edit_lines": _numbers(set(b) - set(seen)),
-            "unchanged_from_last_observation_lines": _numbers({key for key in b
+            "not_observed_since_last_known_edit_lines": numbers(set(b) - set(seen)),
+            "unchanged_from_last_observation_lines": numbers({key for key in b
                 if key in seen and b[key] == seen[key]}),
-            "changed_from_last_observation_lines": _numbers({key for key in b
+            "changed_from_last_observation_lines": numbers({key for key in b
                 if key in seen and b[key] != seen[key]}),
             "limits": "Compares recorded line coordinates, not version-control snapshots.",
         }

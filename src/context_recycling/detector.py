@@ -13,28 +13,24 @@ MUTATION_TOOLS = {"edit_file", "write_file", "apply_patch", "create_file"}
 MIN_FILE_OVERLAP_LINES = 5
 
 
-def _ranges_overlap(left: Event, right: Event) -> int | None:
+def ranges_overlap(left: Event, right: Event) -> int | None:
     values = (left.line_start, left.line_end, right.line_start, right.line_end)
     if any(value is None for value in values):
         return None
-    start = max(left.line_start, right.line_start)  # type: ignore[arg-type]
-    end = min(left.line_end, right.line_end)  # type: ignore[arg-type]
+    start = max(left.line_start, right.line_start)
+    end = min(left.line_end, right.line_end)
     return max(0, end - start + 1)
 
 
-def _match(previous: Event, current: Event) -> tuple[str, int | None] | None:
+def find_match(previous: Event, current: Event) -> tuple[str, int | None] | None:
     if previous.tool in FILE_READ_TOOLS and current.tool in FILE_READ_TOOLS:
         if not previous.target or previous.target != current.target:
             return None
-        overlap = _ranges_overlap(previous, current)
-        # Windowed file viewers commonly repeat one or two boundary lines when
-        # scrolling. That mechanical overlap is not an agent re-read.
+        overlap = ranges_overlap(previous, current)
         if overlap is not None and overlap < MIN_FILE_OVERLAP_LINES:
             return None
         return "file_view", overlap
     if previous.tool in SEARCH_TOOLS and current.tool in SEARCH_TOOLS:
-        # A repeated query in a different file/directory is a new search, not
-        # a reread of the same search result. Unknown scopes may still match.
         same_scope = (
             not previous.target
             or not current.target
@@ -48,14 +44,14 @@ def _match(previous: Event, current: Event) -> tuple[str, int | None] | None:
     return None
 
 
-def _target_modified(target: str | None, events: Iterable[Event]) -> bool:
+def is_target_modified(target: str | None, events: Iterable[Event]) -> bool:
     if target is None:
         return False
     return any(event.tool in MUTATION_TOOLS and event.target == target
                and event.metadata.get("mutation_status") == "succeeded" for event in events)
 
 
-def _content_unchanged(previous: Event, current: Event) -> bool | None:
+def is_content_unchanged(previous: Event, current: Event) -> bool | None:
     previous_lines = previous.metadata.get("line_contents")
     current_lines = current.metadata.get("line_contents")
     if (previous.tool in FILE_READ_TOOLS and current.tool in FILE_READ_TOOLS
@@ -68,23 +64,14 @@ def _content_unchanged(previous: Event, current: Event) -> bool | None:
     return None
 
 
-def _raw_action(event: Event) -> str:
-    """Return the tool action recorded by the source trajectory, if available."""
+def raw_action(event: Event) -> str:
     lines = str(event.metadata.get("raw_action", "")).strip().splitlines()
     return lines[0] if lines else ""
 
 
-def _is_scroll_continuation(previous: Event, current: Event) -> bool:
-    """Same-direction scrolls that advance are one navigation sequence.
-
-    SWE-agent's viewer returns overlapping windows when scrolling. The overlap can
-    be dozens of lines, so a fixed overlap threshold alone mistakes ordinary
-    traversal for a reread. Restrict this rule to consecutive same-direction
-    scroll actions on the same file that reveal further lines. A scroll stuck on
-    the same window remains eligible, as do explicit reopen/goto actions.
-    """
-    previous_action = _raw_action(previous)
-    current_action = _raw_action(current)
+def is_scroll_continuation(previous: Event, current: Event) -> bool:
+    previous_action = raw_action(previous)
+    current_action = raw_action(current)
     advances = (
         current_action == "scroll_down"
         and previous.line_end is not None and current.line_end is not None
@@ -114,21 +101,19 @@ def detect_candidates(events: Iterable[Event]) -> list[Candidate]:
     for trajectory_id, trajectory in grouped.items():
         trajectory.sort(key=lambda event: event.step)
         for current_index, current in enumerate(trajectory):
-            # Adjacent same-direction scrolls are ordinary file traversal. Do not
-            # let the overlapping viewer windows create a candidate reread.
-            if current_index > 0 and _is_scroll_continuation(
+            if current_index > 0 and is_scroll_continuation(
                 trajectory[current_index - 1], current
             ):
                 continue
             for previous_index in range(current_index - 1, -1, -1):
                 previous = trajectory[previous_index]
-                match = _match(previous, current)
+                match = find_match(previous, current)
                 if match is None:
                     continue
                 match_type, overlap = match
                 intervening = tuple(trajectory[previous_index + 1 : current_index])
                 following = tuple(trajectory[current_index + 1 :])
-                content_unchanged = _content_unchanged(previous, current)
+                content_unchanged = is_content_unchanged(previous, current)
                 candidates.append(
                     Candidate(
                         candidate_id=f"{trajectory_id}:{previous.step}:{current.step}",
@@ -140,14 +125,12 @@ def detect_candidates(events: Iterable[Event]) -> list[Candidate]:
                         match_type=match_type,
                         content_unchanged=content_unchanged,
                         target_modified=(current.tool in FILE_READ_TOOLS and
-                                         _target_modified(current.target, intervening)),
+                                         is_target_modified(current.target, intervening)),
                         distance_steps=current.step - previous.step,
                         overlap_lines=overlap,
                         preceding=tuple(trajectory[:previous_index]),
                         evidence=build_evidence(trajectory, previous_index, current_index),
                     )
                 )
-                # Compare with the most recent matching retrieval only. This prevents
-                # one current event from producing many nested duplicate candidates.
                 break
     return candidates

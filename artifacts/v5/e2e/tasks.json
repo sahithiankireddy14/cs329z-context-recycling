@@ -1,0 +1,103 @@
+[
+ {
+  "instance_id": "matplotlib__matplotlib-20676",
+  "consensus_redundant_file_views": 7,
+  "original_gpt4_resolved": false
+ },
+ {
+  "instance_id": "scikit-learn__scikit-learn-14983",
+  "consensus_redundant_file_views": 7,
+  "original_gpt4_resolved": false
+ },
+ {
+  "instance_id": "matplotlib__matplotlib-25960",
+  "consensus_redundant_file_views": 6,
+  "original_gpt4_resolved": false
+ },
+ {
+  "instance_id": "scikit-learn__scikit-learn-13142",
+  "consensus_redundant_file_views": 6,
+  "original_gpt4_resolved": false
+ },
+ {
+  "instance_id": "django__django-16454",
+  "consensus_redundant_file_views": 5,
+  "original_gpt4_resolved": false
+ },
+ {
+  "instance_id": "sphinx-doc__sphinx-8721",
+  "consensus_redundant_file_views": 5,
+  "original_gpt4_resolved": false
+ },
+ {
+  "instance_id": "sympy__sympy-16766",
+  "consensus_redundant_file_views": 5,
+  "original_gpt4_resolved": true
+ },
+ {
+  "instance_id": "django__django-12713",
+  "consensus_redundant_file_views": 4,
+  "original_gpt4_resolved": true
+ },
+ {
+  "instance_id": "django__django-13343",
+  "consensus_redundant_file_views": 4,
+  "original_gpt4_resolved": false
+ },
+ {
+  "instance_id": "django__django-15629",
+  "consensus_redundant_file_views": 4,
+  "original_gpt4_resolved": false
+ },
+ {
+  "instance_id": "psf__requests-1921",
+  "consensus_redundant_file_views": 4,
+  "original_gpt4_resolved": true
+ },
+ {
+  "instance_id": "scikit-learn__scikit-learn-26323",
+  "consensus_redundant_file_views": 4,
+  "original_gpt4_resolved": false
+ },
+ {
+  "instance_id": "sympy__sympy-24066",
+  "consensus_redundant_file_views": 4,
+  "original_gpt4_resolved": false
+ },
+ {
+  "instance_id": "astropy__astropy-8707",
+  "consensus_redundant_file_views": 3,
+  "original_gpt4_resolved": false
+ },
+ {
+  "instance_id": "django__django-11299",
+  "consensus_redundant_file_views": 3,
+  "original_gpt4_resolved": false
+ },
+ {
+  "instance_id": "matplotlib__matplotlib-20488",
+  "consensus_redundant_file_views": 3,
+  "original_gpt4_resolved": false
+ },
+ {
+  "instance_id": "sympy__sympy-20428",
+  "consensus_redundant_file_views": 3,
+  "original_gpt4_resolved": false,
+  "excluded": "infrastructure: SWE-ReX standalone-python image build hangs for this task under x86 emulation (twice)"
+ },
+ {
+  "instance_id": "sympy__sympy-20438",
+  "consensus_redundant_file_views": 3,
+  "original_gpt4_resolved": false
+ },
+ {
+  "instance_id": "django__django-11734",
+  "consensus_redundant_file_views": 2,
+  "original_gpt4_resolved": false
+ },
+ {
+  "instance_id": "django__django-11885",
+  "consensus_redundant_file_views": 2,
+  "original_gpt4_resolved": false
+ }
+]

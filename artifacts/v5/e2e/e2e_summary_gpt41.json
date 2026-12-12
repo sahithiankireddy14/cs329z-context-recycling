@@ -1,0 +1,579 @@
+{
+ "tasks_completed": 19,
+ "per_task": {
+  "matplotlib__matplotlib-20676": {
+   "baseline": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 20,
+    "cost_usd": 0.212484,
+    "tokens_sent": 206444,
+    "file_views": 5,
+    "file_rereads": 3,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 3
+   },
+   "fix": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 19,
+    "cost_usd": 0.260688,
+    "tokens_sent": 213340,
+    "file_views": 6,
+    "file_rereads": 3,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 3
+   }
+  },
+  "scikit-learn__scikit-learn-14983": {
+   "baseline": {
+    "resolved": false,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 13,
+    "cost_usd": 0.13263,
+    "tokens_sent": 123018,
+    "file_views": 2,
+    "file_rereads": 0,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 0
+   },
+   "fix": {
+    "resolved": false,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 17,
+    "cost_usd": 0.19076200000000001,
+    "tokens_sent": 173669,
+    "file_views": 4,
+    "file_rereads": 1,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 1
+   }
+  },
+  "matplotlib__matplotlib-25960": {
+   "baseline": {
+    "resolved": false,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 18,
+    "cost_usd": 0.16549599999999998,
+    "tokens_sent": 174499,
+    "file_views": 4,
+    "file_rereads": 0,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 0
+   },
+   "fix": {
+    "resolved": false,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 17,
+    "cost_usd": 0.16663399999999998,
+    "tokens_sent": 177425,
+    "file_views": 3,
+    "file_rereads": 0,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 0
+   }
+  },
+  "scikit-learn__scikit-learn-13142": {
+   "baseline": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 14,
+    "cost_usd": 0.15314000000000003,
+    "tokens_sent": 138080,
+    "file_views": 3,
+    "file_rereads": 0,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 0
+   },
+   "fix": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 19,
+    "cost_usd": 0.19827799999999998,
+    "tokens_sent": 215093,
+    "file_views": 4,
+    "file_rereads": 0,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 0
+   }
+  },
+  "django__django-16454": {
+   "baseline": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 14,
+    "cost_usd": 0.120554,
+    "tokens_sent": 130437,
+    "file_views": 2,
+    "file_rereads": 1,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 1
+   },
+   "fix": {
+    "resolved": false,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 37,
+    "cost_usd": 0.620082,
+    "tokens_sent": 569081,
+    "file_views": 5,
+    "file_rereads": 2,
+    "rereads_after_hidden": 2,
+    "unchanged_no_edit_rereads": 0
+   }
+  },
+  "sphinx-doc__sphinx-8721": {
+   "baseline": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 17,
+    "cost_usd": 0.169478,
+    "tokens_sent": 188103,
+    "file_views": 3,
+    "file_rereads": 0,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 0
+   },
+   "fix": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 13,
+    "cost_usd": 0.13366399999999998,
+    "tokens_sent": 139173,
+    "file_views": 3,
+    "file_rereads": 0,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 0
+   }
+  },
+  "sympy__sympy-16766": {
+   "baseline": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 55,
+    "cost_usd": 0.577562,
+    "tokens_sent": 674997,
+    "file_views": 12,
+    "file_rereads": 5,
+    "rereads_after_hidden": 4,
+    "unchanged_no_edit_rereads": 3
+   },
+   "fix": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 12,
+    "cost_usd": 0.08573800000000001,
+    "tokens_sent": 103716,
+    "file_views": 2,
+    "file_rereads": 0,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 0
+   }
+  },
+  "django__django-12713": {
+   "baseline": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 17,
+    "cost_usd": 0.18721600000000002,
+    "tokens_sent": 177290,
+    "file_views": 4,
+    "file_rereads": 1,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 1
+   },
+   "fix": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted (exit_error)",
+    "api_calls": 13,
+    "cost_usd": 0.13366200000000003,
+    "tokens_sent": 152406,
+    "file_views": 4,
+    "file_rereads": 1,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 1
+   }
+  },
+  "django__django-13343": {
+   "baseline": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 26,
+    "cost_usd": 0.35046,
+    "tokens_sent": 324870,
+    "file_views": 3,
+    "file_rereads": 1,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 1
+   },
+   "fix": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 33,
+    "cost_usd": 0.5408499999999999,
+    "tokens_sent": 493282,
+    "file_views": 6,
+    "file_rereads": 2,
+    "rereads_after_hidden": 2,
+    "unchanged_no_edit_rereads": 1
+   }
+  },
+  "django__django-15629": {
+   "baseline": {
+    "resolved": false,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 34,
+    "cost_usd": 0.41022000000000003,
+    "tokens_sent": 389650,
+    "file_views": 7,
+    "file_rereads": 3,
+    "rereads_after_hidden": 1,
+    "unchanged_no_edit_rereads": 3
+   },
+   "fix": {
+    "resolved": false,
+    "harness_error": false,
+    "exit_status": "submitted (exit_error)",
+    "api_calls": 30,
+    "cost_usd": 0.49287000000000003,
+    "tokens_sent": 442454,
+    "file_views": 5,
+    "file_rereads": 1,
+    "rereads_after_hidden": 1,
+    "unchanged_no_edit_rereads": 1
+   }
+  },
+  "psf__requests-1921": {
+   "baseline": {
+    "resolved": false,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 20,
+    "cost_usd": 0.185746,
+    "tokens_sent": 199933,
+    "file_views": 6,
+    "file_rereads": 3,
+    "rereads_after_hidden": 2,
+    "unchanged_no_edit_rereads": 2
+   },
+   "fix": {
+    "resolved": false,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 18,
+    "cost_usd": 0.16127,
+    "tokens_sent": 178809,
+    "file_views": 4,
+    "file_rereads": 1,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 1
+   }
+  },
+  "scikit-learn__scikit-learn-26323": {
+   "baseline": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 11,
+    "cost_usd": 0.08686799999999999,
+    "tokens_sent": 104165,
+    "file_views": 2,
+    "file_rereads": 0,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 0
+   },
+   "fix": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 11,
+    "cost_usd": 0.102932,
+    "tokens_sent": 106202,
+    "file_views": 2,
+    "file_rereads": 0,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 0
+   }
+  },
+  "sympy__sympy-24066": {
+   "baseline": {
+    "resolved": false,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 9,
+    "cost_usd": 0.076232,
+    "tokens_sent": 77278,
+    "file_views": 1,
+    "file_rereads": 0,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 0
+   },
+   "fix": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 8,
+    "cost_usd": 0.05617,
+    "tokens_sent": 67172,
+    "file_views": 1,
+    "file_rereads": 0,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 0
+   }
+  },
+  "astropy__astropy-8707": {
+   "baseline": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 29,
+    "cost_usd": 0.28760199999999997,
+    "tokens_sent": 347367,
+    "file_views": 7,
+    "file_rereads": 4,
+    "rereads_after_hidden": 3,
+    "unchanged_no_edit_rereads": 2
+   },
+   "fix": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 23,
+    "cost_usd": 0.32161799999999996,
+    "tokens_sent": 292545,
+    "file_views": 5,
+    "file_rereads": 2,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 2
+   }
+  },
+  "django__django-11299": {
+   "baseline": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 32,
+    "cost_usd": 0.399242,
+    "tokens_sent": 401898,
+    "file_views": 7,
+    "file_rereads": 0,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 0
+   },
+   "fix": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted (exit_error)",
+    "api_calls": 25,
+    "cost_usd": 0.375768,
+    "tokens_sent": 376989,
+    "file_views": 10,
+    "file_rereads": 3,
+    "rereads_after_hidden": 1,
+    "unchanged_no_edit_rereads": 3
+   }
+  },
+  "matplotlib__matplotlib-20488": {
+   "baseline": {
+    "resolved": false,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 19,
+    "cost_usd": 0.23683800000000002,
+    "tokens_sent": 247791,
+    "file_views": 7,
+    "file_rereads": 4,
+    "rereads_after_hidden": 2,
+    "unchanged_no_edit_rereads": 4
+   },
+   "fix": {
+    "resolved": true,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 37,
+    "cost_usd": 0.766254,
+    "tokens_sent": 683095,
+    "file_views": 8,
+    "file_rereads": 5,
+    "rereads_after_hidden": 3,
+    "unchanged_no_edit_rereads": 3
+   }
+  },
+  "sympy__sympy-20438": {
+   "baseline": {
+    "resolved": false,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 22,
+    "cost_usd": 0.20092,
+    "tokens_sent": 221360,
+    "file_views": 7,
+    "file_rereads": 2,
+    "rereads_after_hidden": 1,
+    "unchanged_no_edit_rereads": 2
+   },
+   "fix": {
+    "resolved": false,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 18,
+    "cost_usd": 0.17578,
+    "tokens_sent": 175366,
+    "file_views": 3,
+    "file_rereads": 0,
+    "rereads_after_hidden": 0,
+    "unchanged_no_edit_rereads": 0
+   }
+  },
+  "django__django-11734": {
+   "baseline": {
+    "resolved": false,
+    "harness_error": false,
+    "exit_status": null,
+    "api_calls": 47,
+    "cost_usd": 0.9937680000000002,
+    "tokens_sent": 786942,
+    "file_views": 10,
+    "file_rereads": 7,
+    "rereads_after_hidden": 4,
+    "unchanged_no_edit_rereads": 5
+   },
+   "fix": {
+    "resolved": false,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 35,
+    "cost_usd": 0.6940920000000002,
+    "tokens_sent": 623054,
+    "file_views": 11,
+    "file_rereads": 5,
+    "rereads_after_hidden": 4,
+    "unchanged_no_edit_rereads": 4
+   }
+  },
+  "django__django-11885": {
+   "baseline": {
+    "resolved": false,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 36,
+    "cost_usd": 0.7452400000000001,
+    "tokens_sent": 587929,
+    "file_views": 10,
+    "file_rereads": 3,
+    "rereads_after_hidden": 1,
+    "unchanged_no_edit_rereads": 3
+   },
+   "fix": {
+    "resolved": false,
+    "harness_error": false,
+    "exit_status": "submitted",
+    "api_calls": 24,
+    "cost_usd": 0.582126,
+    "tokens_sent": 488281,
+    "file_views": 8,
+    "file_rereads": 3,
+    "rereads_after_hidden": 2,
+    "unchanged_no_edit_rereads": 3
+   }
+  }
+ },
+ "arms": {
+  "baseline": {
+   "resolved": 10,
+   "harness_errors": 0,
+   "total_api_calls": 453,
+   "total_cost_usd": 5.691696,
+   "total_tokens_sent": 5502051,
+   "total_file_views": 102,
+   "total_file_rereads": 37,
+   "total_rereads_after_hidden": 18,
+   "total_unchanged_no_edit_rereads": 30,
+   "median_api_calls": 20,
+   "median_cost_usd": 0.20092,
+   "median_tokens_sent": 206444,
+   "median_file_views": 5,
+   "median_file_rereads": 1,
+   "median_rereads_after_hidden": 0,
+   "median_unchanged_no_edit_rereads": 1
+  },
+  "fix": {
+   "resolved": 11,
+   "harness_errors": 0,
+   "total_api_calls": 409,
+   "total_cost_usd": 6.059238,
+   "total_tokens_sent": 5671152,
+   "total_file_views": 94,
+   "total_file_rereads": 29,
+   "total_rereads_after_hidden": 15,
+   "total_unchanged_no_edit_rereads": 23,
+   "median_api_calls": 19,
+   "median_cost_usd": 0.19827799999999998,
+   "median_tokens_sent": 213340,
+   "median_file_views": 4,
+   "median_file_rereads": 1,
+   "median_rereads_after_hidden": 0,
+   "median_unchanged_no_edit_rereads": 1
+  }
+ },
+ "paired": {
+  "resolved": {
+   "only_baseline": 1,
+   "only_fix": 2,
+   "mcnemar_p": 1.0
+  },
+  "api_calls": {
+   "fix_lower": 13,
+   "fix_higher": 5,
+   "sign_test_p": 0.09625244140625
+  },
+  "cost_usd": {
+   "fix_lower": 9,
+   "fix_higher": 10,
+   "sign_test_p": 1.0
+  },
+  "tokens_sent": {
+   "fix_lower": 10,
+   "fix_higher": 9,
+   "sign_test_p": 1.0
+  },
+  "file_views": {
+   "fix_lower": 7,
+   "fix_higher": 8,
+   "sign_test_p": 1.0
+  },
+  "file_rereads": {
+   "fix_lower": 6,
+   "fix_higher": 5,
+   "sign_test_p": 1.0
+  },
+  "rereads_after_hidden": {
+   "fix_lower": 4,
+   "fix_higher": 5,
+   "sign_test_p": 1.0
+  },
+  "unchanged_no_edit_rereads": {
+   "fix_lower": 7,
+   "fix_higher": 2,
+   "sign_test_p": 0.1796875
+  }
+ }
+}

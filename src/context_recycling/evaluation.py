@@ -6,7 +6,7 @@ from typing import Any
 from .models import ClassificationResult, Label
 
 
-def _safe_divide(numerator: float, denominator: float) -> float:
+def safe_divide(numerator: float, denominator: float) -> float:
     return numerator / denominator if denominator else 0.0
 
 
@@ -34,9 +34,9 @@ def evaluate(
         tp = confusion[name][name]
         fp = sum(confusion[truth.value][name] for truth in classes if truth != label)
         fn = sum(confusion[name][other.value] for other in classes if other != label)
-        precision = _safe_divide(tp, tp + fp)
-        recall = _safe_divide(tp, tp + fn)
-        f1 = _safe_divide(2 * precision * recall, precision + recall)
+        precision = safe_divide(tp, tp + fp)
+        recall = safe_divide(tp, tp + fn)
+        f1 = safe_divide(2 * precision * recall, precision + recall)
         f1_values.append(f1)
         per_class[name] = {"precision": precision, "recall": recall, "f1": f1}
 
@@ -47,7 +47,7 @@ def evaluate(
     expected = sum(
         (truth_counts[label] / total) * (prediction_counts[label] / total) for label in classes
     )
-    kappa = _safe_divide(observed - expected, 1 - expected)
+    kappa = safe_divide(observed - expected, 1 - expected)
 
     latencies = [item.latency_ms for item in matched if item.latency_ms is not None]
     return {

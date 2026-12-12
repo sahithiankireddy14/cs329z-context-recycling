@@ -1,0 +1,290 @@
+diff --git a/sweagent/agent/history_processors.py b/sweagent/agent/history_processors.py
+index 2ca8c03..7f3c729 100644
+--- a/sweagent/agent/history_processors.py
++++ b/sweagent/agent/history_processors.py
+@@ -176,6 +176,60 @@ class LastNObservations(BaseModel):
+         return new_history
+ 
+ 
++VIEW_VERBS = {"open", "goto", "scroll_down", "scroll_up"}
++FILE_HEADER = re.compile(r"^\[File: (?P<path>.+?) \((?P<total>\d+) lines total\)\]", re.MULTILINE)
++NUMBERED = re.compile(r"^(\d+):", re.MULTILINE)
++EDIT_FAILED = ("Your changes have NOT been applied", "Your proposed edit has introduced")
++SHELL_WRITES = ("sed -i", ">", "mv ", "cp ", "rm ", "git checkout", "git apply", "git stash", "git reset", "patch ", "tee ")
++
++
++class ValidFileViewsLastN(LastNObservations):
++
++    type: Literal["valid_file_views"] = "valid_file_views"
++    """Do not change. Used for (de)serialization."""
++
++    def keep_indices(self, history: History) -> set[int]:
++        views: list[tuple[int, str, int, int]] = []
++        last_action = ""
++        for idx, entry in enumerate(history):
++            if entry.get("is_demo"):
++                continue
++            if entry["role"] == "assistant":
++                last_action = (entry.get("action") or "").strip()
++                continue
++            if entry.get("message_type") != "observation" or not last_action:
++                continue
++            text = _get_content_text(entry)
++            verb = last_action.split()[0] if last_action.split() else ""
++            header = FILE_HEADER.search(text)
++            if verb in {"edit", "create"} or verb.startswith("str_replace"):
++                if not any(marker in text for marker in EDIT_FAILED):
++                    path = header.group("path") if header else None
++                    views = [v for v in views if path is None or v[1] != path]
++            elif verb not in VIEW_VERBS and any(w in last_action for w in SHELL_WRITES):
++                views = [v for v in views if v[1].rsplit("/", 1)[-1] not in last_action]
++            if verb in VIEW_VERBS and header:
++                numbers = [int(n) for n in NUMBERED.findall(text)]
++                if numbers:
++                    views.append((idx, header.group("path"), min(numbers), max(numbers)))
++            last_action = ""
++        keep = set()
++        for i, (idx, path, first, last) in enumerate(views):
++            if not any(p == path and f <= first and l >= last for _, p, f, l in views[i + 1 :]):
++                keep.add(idx)
++        return keep
++
++    def __call__(self, history: History) -> History:
++        keep = self.keep_indices(history)
++        tagged = []
++        for idx, entry in enumerate(history):
++            if idx in keep:
++                entry = copy.copy(entry)
++                entry["tags"] = list(set(entry.get("tags", [])) | self.always_keep_output_for_tags)
++            tagged.append(entry)
++        return super().__call__(tagged)
++
++
+ class TagToolCallObservations(BaseModel):
+     """Adds tags to history items for specific tool calls."""
+ 
+@@ -387,9 +441,224 @@ class ImageParsingHistoryProcessor(BaseModel):
+         return segments if has_images else [{"type": "text", "text": content}]
+ 
+ 
++EDITOR_VIEW = re.compile(r"Here's the result of running `cat -n` on (?P<path>\S+?):?\n")
++EDITOR_LINE = re.compile(r"^ *(\d+)\t", re.MULTILINE)
++EDITOR_WRITE_CMDS = ("str_replace", "insert", "create", "undo_edit")
++
++
++def entry_size(entry: HistoryItem) -> int:
++    if isinstance(entry["content"], str):
++        return len(entry["content"])
++    return sum(len(item.get("text", "")) for item in entry["content"] if isinstance(item, dict))
++
++
++def head_indices(history: History) -> set[int]:
++    head = set()
++    for idx, entry in enumerate(history):
++        if entry["role"] == "system" or entry.get("is_demo"):
++            head.add(idx)
++        elif entry.get("message_type") == "observation" or entry["role"] == "user":
++            head.add(idx)
++            break
++    return head
++
++
++def elide_entry(entry: HistoryItem) -> HistoryItem:
++    data = copy.deepcopy(entry)
++    n_lines, _ = _get_content_stats(data)
++    text = f"Old environment output: ({n_lines} lines omitted)"
++    if isinstance(data["content"], str):
++        data["content"] = text
++    else:
++        data["content"] = [{"type": "text", "text": text}]
++    return data
++
++
++def log_compaction(record: dict) -> None:
++    import json
++    import os
++
++    path = os.environ.get("COMPACTION_LOG")
++    if path:
++        with open(path, "a") as f:
++            f.write(json.dumps(record) + "\n")
++
++
++class BudgetTruncate(BaseModel):
++
++    max_chars: int = 32000
++    type: Literal["budget_truncate"] = "budget_truncate"
++    model_config = ConfigDict(extra="forbid")
++
++    def eviction_order(self, history: History, candidates: list[int]) -> list[int]:
++        return candidates
++
++    def __call__(self, history: History) -> History:
++        head = head_indices(history)
++        total = sum(entry_size(e) for i, e in enumerate(history) if i not in head)
++        obs = [i for i, e in enumerate(history)
++               if i not in head and e.get("message_type") == "observation" and i != len(history) - 1]
++        elided: set[int] = set()
++        for i in self.eviction_order(history, obs):
++            if total <= self.max_chars:
++                break
++            total -= entry_size(history[i]) - len("Old environment output: (000 lines omitted)")
++            elided.add(i)
++        return [(elide_entry(e) if i in elided else e) for i, e in enumerate(history)]
++
++
++class BudgetValidViews(BudgetTruncate):
++
++    type: Literal["budget_valid_views"] = "budget_valid_views"
++
++    def eviction_order(self, history: History, candidates: list[int]) -> list[int]:
++        views, stale = view_status(history)
++        valid = {i for i in views if i not in stale}
++        other = [i for i in candidates if i not in views]
++        return other + [i for i in candidates if i in stale] + [i for i in candidates if i in valid]
++
++
++def view_status(history: History) -> tuple[dict[int, tuple[str, set[int]]], set[int]]:
++    views: dict[int, tuple[str, set[int]]] = {}
++    stale: set[int] = set()
++    last_action = ""
++    for idx, entry in enumerate(history):
++        if entry["role"] == "assistant":
++            last_action = (entry.get("action") or "").strip()
++            continue
++        if entry.get("message_type") != "observation" or not last_action:
++            continue
++        parts = last_action.split()
++        text = (_get_content_text(entry) if entry_size(entry) else "").replace("\r\n", "\n")
++        if parts[:1] == ["str_replace_editor"] and len(parts) > 2 and parts[1] in EDITOR_WRITE_CMDS:
++            target = parts[2]
++            stale |= {i for i, (p, _) in views.items() if p == target}
++        elif parts[:1] != ["str_replace_editor"] and any(w in last_action for w in SHELL_WRITES):
++            stale |= {i for i, (p, _) in views.items() if p.rsplit("/", 1)[-1] in last_action}
++        m = EDITOR_VIEW.search(text)
++        if parts[:2] == ["str_replace_editor", "view"] and m:
++            lines = {int(n) for n in EDITOR_LINE.findall(text[m.end():])}
++            if lines:
++                path = m.group("path")
++                for i, (p, ls) in views.items():
++                    if p == path and ls <= lines:
++                        stale.add(i)
++                views[idx] = (path, lines)
++        last_action = ""
++    return views, stale
++
++
++SUMMARY_PROMPT = """You are compressing the history of an autonomous software-engineering agent that is fixing an issue in a code repository. Older steps are about to be removed from its context to save space; your summary replaces them.
++
++Write a concise summary that lets the agent continue without the removed steps. Include: what has been tried and learned, which files and functions are relevant (with paths and approximate line numbers), what changes have been made so far, test/reproduction results, and the current plan. Do not reproduce long code listings; quote only short snippets that are essential.
++
++{previous}Steps to summarize:
++{steps}"""
++
++
++class BudgetSummarize(BaseModel):
++
++    max_chars: int = 32000
++    keep_recent_chars: int = 16000
++    model: str = "openrouter/openai/gpt-4.1"
++    type: Literal["budget_summarize"] = "budget_summarize"
++    model_config = ConfigDict(extra="forbid")
++    summary_text: str = ""
++    summarized_upto: int = 0
++
++    def render_steps(self, entries: History) -> str:
++        out = []
++        for e in entries:
++            if e["role"] == "assistant":
++                out.append(f"[agent] {(_get_content_text(e) if entry_size(e) else '')[:4000]}\nACTION: {e.get('action', '')}")
++            else:
++                out.append(f"[output] {(_get_content_text(e) if entry_size(e) else '')[:6000]}")
++        return "\n\n".join(out)
++
++    def summarize_steps(self, entries: History) -> str:
++        import litellm
++
++        previous = f"Summary of even earlier steps:\n{self.summary_text}\n\n" if self.summary_text else ""
++        response = litellm.completion(
++            model=self.model, temperature=0, max_tokens=1500,
++            messages=[{"role": "user", "content": SUMMARY_PROMPT.format(previous=previous, steps=self.render_steps(entries))}],
++        )
++        try:
++            cost = litellm.completion_cost(response)
++        except Exception:
++            cost = None
++        text = response.choices[0].message.content or ""
++        log_compaction({"event": "summary", "upto": None, "chars_in": sum(entry_size(e) for e in entries), "summary": text, "cost": cost,
++              "prompt_tokens": getattr(response.usage, "prompt_tokens", None)})
++        return text
++
++    def __call__(self, history: History) -> History:
++        head = sorted(head_indices(history))
++        start = max(head) + 1 if head else 0
++        self.summarized_upto = max(self.summarized_upto, start)
++
++        def body_size() -> int:
++            return (len(self.summary_text) if self.summary_text else 0) + sum(entry_size(e) for e in history[self.summarized_upto:])
++
++        if body_size() > self.max_chars:
++            cut = None
++            for c in range(self.summarized_upto + 1, len(history) - 1):
++                if history[c]["role"] == "assistant" and sum(entry_size(e) for e in history[c:]) <= self.keep_recent_chars:
++                    cut = c
++                    break
++            if cut is None:
++                cands = [c for c in range(self.summarized_upto + 1, len(history) - 1) if history[c]["role"] == "assistant"]
++                cut = cands[-1] if cands else None
++            if cut is not None and cut > self.summarized_upto:
++                self.summary_text = self.summarize_steps(history[self.summarized_upto:cut])
++                self.summarized_upto = cut
++                log_compaction({"event": "cut", "upto": cut, "history_len": len(history)})
++        out = [history[i] for i in head]
++        if self.summary_text:
++            out.append({"role": "user", "content": "Summary of your earlier steps (older messages were removed to save context):\n"
++                        + self.summary_text, "agent": history[-1].get("agent", "main"), "message_type": "observation"})
++        out += history[self.summarized_upto:]
++        return out
++
++
++class BudgetSummarizeKeepViews(BudgetSummarize):
++
++    keep_views_chars: int = 8000
++    type: Literal["budget_summarize_views"] = "budget_summarize_views"
++
++    def kept_views(self, history: History, upto: int) -> list[int]:
++        views, stale = view_status(history)
++        start = max(head_indices(history), default=-1) + 1
++        kept, used = [], 0
++        for i in sorted((i for i in views if i not in stale and start <= i < upto), reverse=True):
++            if used + entry_size(history[i]) > self.keep_views_chars:
++                continue
++            kept.append(i)
++            used += entry_size(history[i])
++        return sorted(kept)
++
++    def __call__(self, history: History) -> History:
++        out = super().__call__(history)
++        if not self.summary_text:
++            return out
++        kept = self.kept_views(history, self.summarized_upto)
++        if not kept:
++            return out
++        n_head = len(head_indices(history))
++        block = "Current contents of files you viewed earlier (unchanged since; shown again because the original outputs were summarized):\n\n"
++        block += "\n\n".join((_get_content_text(history[i]) or "").replace("\r\n", "\n") for i in kept)
++        extra = {"role": "user", "content": block, "agent": history[-1].get("agent", "main"), "message_type": "observation"}
++        return out[: n_head + 1] + [extra] + out[n_head + 1 :]
++
++
+ HistoryProcessor = Annotated[
+     DefaultHistoryProcessor
+     | LastNObservations
++    | ValidFileViewsLastN
++    | BudgetTruncate
++    | BudgetValidViews
++    | BudgetSummarize
++    | BudgetSummarizeKeepViews
+     | ClosedWindowHistoryProcessor
+     | TagToolCallObservations
+     | CacheControlHistoryProcessor

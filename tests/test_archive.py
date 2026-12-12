@@ -1,4 +1,3 @@
-"""The offline reproduction gate must reject damaged or incomplete archives."""
 import hashlib
 import json
 from pathlib import Path

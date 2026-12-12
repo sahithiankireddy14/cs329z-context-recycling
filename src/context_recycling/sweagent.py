@@ -16,7 +16,7 @@ FILE_HEADER = re.compile(r"^\[File: (?P<path>.+?) \(\d+ lines total\)\]", re.MUL
 NUMBERED_LINE = re.compile(r"^(?P<number>\d+):(?P<content>.*)$", re.MULTILINE)
 
 
-def _parse_state(raw_state: Any) -> dict[str, Any]:
+def parse_state(raw_state: Any) -> dict[str, Any]:
     if isinstance(raw_state, dict):
         return raw_state
     if not raw_state:
@@ -27,7 +27,7 @@ def _parse_state(raw_state: Any) -> dict[str, Any]:
         return {"raw_state": raw_state}
 
 
-def _relative_target(path: str | None, working_dir: str | None) -> str | None:
+def relative_target(path: str | None, working_dir: str | None) -> str | None:
     if not path or path == "n/a":
         return None
     if working_dir and path.startswith(working_dir.rstrip("/") + "/"):
@@ -35,19 +35,19 @@ def _relative_target(path: str | None, working_dir: str | None) -> str | None:
     return path.lstrip("/")
 
 
-def _observation_file(observation: str) -> str | None:
+def observation_file(observation: str) -> str | None:
     match = FILE_HEADER.search(observation)
     return match.group("path") if match else None
 
 
-def _numbered_lines(observation: str) -> dict[str, str]:
+def numbered_lines(observation: str) -> dict[str, str]:
     return {
         match.group("number"): match.group("content")
         for match in NUMBERED_LINE.finditer(observation)
     }
 
 
-def _action_parts(action: str) -> list[str]:
+def action_parts(action: str) -> list[str]:
     first_line = action.splitlines()[0] if action else ""
     try:
         return shlex.split(first_line)
@@ -55,7 +55,7 @@ def _action_parts(action: str) -> list[str]:
         return first_line.split()
 
 
-def _outcome_sets(results_path: str | Path | None) -> tuple[set[str], set[str]]:
+def outcome_sets(results_path: str | Path | None) -> tuple[set[str], set[str]]:
     if results_path is None:
         return set(), set()
     with Path(results_path).open(encoding="utf-8") as stream:
@@ -73,16 +73,16 @@ def convert_trajectory(
     for index, step in enumerate(payload.get("trajectory", []), start=1):
         action = str(step.get("action", "")).strip()
         observation = str(step.get("observation", ""))
-        parts = _action_parts(action)
+        parts = action_parts(action)
         if not parts:
             continue
         verb = parts[0]
-        state = _parse_state(step.get("state"))
+        state = parse_state(step.get("state"))
         working_dir = state.get("working_dir")
-        observation_path = _observation_file(observation)
+        observation_path = observation_file(observation)
         state_path = state.get("open_file")
-        target = _relative_target(observation_path or state_path, working_dir)
-        line_contents = _numbered_lines(observation)
+        target = relative_target(observation_path or state_path, working_dir)
+        line_contents = numbered_lines(observation)
         line_numbers = [int(number) for number in line_contents]
 
         metadata: dict[str, Any] = {
@@ -106,11 +106,6 @@ def convert_trajectory(
         }
 
         if verb in FILE_VIEW_ACTIONS:
-            # An attempted open/goto is not necessarily a retrieval. SWE-agent
-            # records failures such as "File not found" and out-of-range goto
-            # errors in the same action channel. Only observations with a real
-            # file header count as file-view events; retain failures as controls
-            # so they remain visible in the surrounding trace.
             if observation_path:
                 event_kwargs.update(
                     tool="view_file",
@@ -121,13 +116,11 @@ def convert_trajectory(
             query = parts[1] if len(parts) > 1 else None
             explicit_scope = parts[2] if len(parts) > 2 else None
             if explicit_scope:
-                target = _relative_target(explicit_scope, working_dir)
+                target = relative_target(explicit_scope, working_dir)
             event_kwargs.update(tool="search", target=target, query=query)
             metadata["search_action"] = verb
         elif verb == "edit":
             event_kwargs["tool"] = "edit_file"
-            # Failed edit observations can contain both proposed and original
-            # file windows. Neither is a newly applied edit.
             failed = any(marker in observation for marker in (
                 "Your changes have NOT been applied", "Your proposed edit has introduced",
             )) or observation.startswith(("Error:", "Usage:")) or (
@@ -145,7 +138,7 @@ def convert_trajectory(
             create_path = parts[1] if len(parts) > 1 else observation_path
             event_kwargs.update(
                 tool="create_file",
-                target=_relative_target(observation_path or create_path, working_dir),
+                target=relative_target(observation_path or create_path, working_dir),
             )
             metadata["mutation_status"] = (
                 "failed" if observation.startswith(("Error:", "Usage:")) or (
@@ -169,7 +162,7 @@ def convert_directory(
     *,
     results_path: str | Path | None = None,
 ) -> list[Event]:
-    resolved_ids, generated_ids = _outcome_sets(results_path)
+    resolved_ids, generated_ids = outcome_sets(results_path)
     events: list[Event] = []
     paths = sorted(Path(input_dir).glob("*.traj"))
     if not paths:

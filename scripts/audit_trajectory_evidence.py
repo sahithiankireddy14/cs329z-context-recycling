@@ -1,4 +1,3 @@
-"""Validate full context coverage and summarize the version 4 evidence artifacts."""
 import argparse
 from collections import Counter, defaultdict
 import json

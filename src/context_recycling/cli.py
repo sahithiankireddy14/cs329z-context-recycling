@@ -18,14 +18,14 @@ from .models import Candidate, ClassificationResult, Event, Label
 from .sweagent import convert_directory
 
 
-def _detect(args: argparse.Namespace) -> None:
+def run_detect(args: argparse.Namespace) -> None:
     events = [Event.from_dict(row) for row in read_jsonl(args.events)]
     candidates = detect_candidates(events)
     write_jsonl(args.output, (candidate.to_dict() for candidate in candidates))
     print(f"Detected {len(candidates)} candidate re-reads -> {args.output}")
 
 
-def _classify(args: argparse.Namespace) -> None:
+def run_classify(args: argparse.Namespace) -> None:
     candidates = [Candidate.from_dict(row) for row in read_jsonl(args.candidates)]
     if args.classifier == "openrouter-jev":
         classifier = OpenRouterJevClassifier(model=args.model or "typesafe/jev-1.14")
@@ -78,7 +78,7 @@ def _classify(args: argparse.Namespace) -> None:
     print(f"Predictions -> {args.output}")
 
 
-def _evaluate(args: argparse.Namespace) -> None:
+def run_evaluate(args: argparse.Namespace) -> None:
     predictions = [ClassificationResult.from_dict(row) for row in read_jsonl(args.predictions)]
     labels = {row["candidate_id"]: Label(row["label"]) for row in read_jsonl(args.labels)}
     metrics = evaluate(predictions, labels)
@@ -89,14 +89,14 @@ def _evaluate(args: argparse.Namespace) -> None:
     )
 
 
-def _convert_sweagent(args: argparse.Namespace) -> None:
+def run_convert_sweagent(args: argparse.Namespace) -> None:
     events = convert_directory(args.input_dir, results_path=args.results)
     write_jsonl(args.output, (event.to_dict() for event in events))
     trajectory_count = len({event.trajectory_id for event in events})
     print(f"Converted {len(events)} events from {trajectory_count} trajectories -> {args.output}")
 
 
-def _compare(args: argparse.Namespace) -> None:
+def run_compare(args: argparse.Namespace) -> None:
     left = [ClassificationResult.from_dict(row) for row in read_jsonl(args.left)]
     right = [ClassificationResult.from_dict(row) for row in read_jsonl(args.right)]
     comparison = compare_predictions(left, right)
@@ -108,7 +108,7 @@ def _compare(args: argparse.Namespace) -> None:
     )
 
 
-def _filter_predictions(args: argparse.Namespace) -> None:
+def filter_predictions(args: argparse.Namespace) -> None:
     candidate_ids = {row["candidate_id"] for row in read_jsonl(args.candidates)}
     predictions = [
         row for row in read_jsonl(args.predictions) if row["candidate_id"] in candidate_ids
@@ -124,7 +124,7 @@ def build_parser() -> argparse.ArgumentParser:
     detect = subparsers.add_parser("detect", help="Detect candidate re-reads.")
     detect.add_argument("--events", required=True)
     detect.add_argument("--output", required=True)
-    detect.set_defaults(func=_detect)
+    detect.set_defaults(func=run_detect)
 
     classify = subparsers.add_parser("classify", help="Classify detected candidates.")
     classify.add_argument("--candidates", required=True)
@@ -140,13 +140,13 @@ def build_parser() -> argparse.ArgumentParser:
     classify.add_argument("--max-retries", type=int, default=5)
     classify.add_argument("--delay", type=float, default=0.0)
     classify.add_argument("--workers", type=int, default=1)
-    classify.set_defaults(func=_classify)
+    classify.set_defaults(func=run_classify)
 
     evaluation = subparsers.add_parser("evaluate", help="Evaluate against human labels.")
     evaluation.add_argument("--predictions", required=True)
     evaluation.add_argument("--labels", required=True)
     evaluation.add_argument("--output", required=True)
-    evaluation.set_defaults(func=_evaluate)
+    evaluation.set_defaults(func=run_evaluate)
 
     convert = subparsers.add_parser(
         "convert-sweagent", help="Convert SWE-agent .traj files to normalized events."
@@ -154,13 +154,13 @@ def build_parser() -> argparse.ArgumentParser:
     convert.add_argument("--input-dir", required=True)
     convert.add_argument("--results")
     convert.add_argument("--output", required=True)
-    convert.set_defaults(func=_convert_sweagent)
+    convert.set_defaults(func=run_convert_sweagent)
 
     comparison = subparsers.add_parser("compare", help="Compare two classifier outputs.")
     comparison.add_argument("--left", required=True)
     comparison.add_argument("--right", required=True)
     comparison.add_argument("--output", required=True)
-    comparison.set_defaults(func=_compare)
+    comparison.set_defaults(func=run_compare)
 
     filtering = subparsers.add_parser(
         "filter-predictions", help="Keep predictions for the current candidate set."
@@ -168,7 +168,7 @@ def build_parser() -> argparse.ArgumentParser:
     filtering.add_argument("--candidates", required=True)
     filtering.add_argument("--predictions", required=True)
     filtering.add_argument("--output", required=True)
-    filtering.set_defaults(func=_filter_predictions)
+    filtering.set_defaults(func=filter_predictions)
     return parser
 
 

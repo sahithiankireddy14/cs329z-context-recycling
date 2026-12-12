@@ -94,7 +94,6 @@ def test_compares_only_overlapping_numbered_lines() -> None:
     assert candidate.content_unchanged is True
 
 
-
 def view(step, lines, **metadata):
     return Event('t', step, 'view_file', target='a.py', line_start=min(lines),
                  line_end=max(lines), content=str(lines),
@@ -109,8 +108,6 @@ def test_partial_overlap_reports_new_lines_and_checks_all_history():
     delta = pairs[0].evidence['line_delta']
     assert delta['new_to_previous_window_lines'] == list(range(11, 16))
     assert delta['all_current_lines_repeat_previous'] is False
-    # The third view reveals lines absent from the nearest window, but those
-    # lines were already observed in the earlier window.
     assert pairs[1].evidence['line_delta']['new_to_previous_window_lines'] == list(range(1, 6))
     assert pairs[1].evidence['history_line_delta']['not_observed_since_last_known_edit_lines'] == []
 

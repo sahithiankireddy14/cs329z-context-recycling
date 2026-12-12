@@ -1,0 +1,95 @@
+{
+ "pairs": 53,
+ "all": {
+  "case": {
+   "n": 53,
+   "mean_exact_recall": 0.9369384546271339,
+   "share_perfect": 0.8679245283018868,
+   "share_below_half": 0.05660377358490566,
+   "mean_confidence": 91.16981132075472,
+   "would_view_again": 0.07547169811320754,
+   "reasons": {
+    "no_reread_needed": 49,
+    "confirm_current": 4
+   }
+  },
+  "control": {
+   "n": 53,
+   "mean_exact_recall": 0.9810562175879951,
+   "share_perfect": 0.9245283018867925,
+   "share_below_half": 0.018867924528301886,
+   "mean_confidence": 89.01886792452831,
+   "would_view_again": 0.0,
+   "reasons": {
+    "no_reread_needed": 53
+   }
+  },
+  "case_recall_lower_higher": [
+   7,
+   4
+  ],
+  "sign_test_p": 0.548828125
+ },
+ "near_d_le_5": {
+  "case": {
+   "n": 29,
+   "mean_exact_recall": 0.9699986316365626,
+   "share_perfect": 0.896551724137931,
+   "share_below_half": 0.034482758620689655,
+   "mean_confidence": 93.44827586206897,
+   "would_view_again": 0.034482758620689655,
+   "reasons": {
+    "no_reread_needed": 28,
+    "confirm_current": 1
+   }
+  },
+  "control": {
+   "n": 29,
+   "mean_exact_recall": 0.996029945553539,
+   "share_perfect": 0.9310344827586207,
+   "share_below_half": 0.0,
+   "mean_confidence": 90.48275862068965,
+   "would_view_again": 0.0,
+   "reasons": {
+    "no_reread_needed": 29
+   }
+  },
+  "case_recall_lower_higher": [
+   3,
+   2
+  ],
+  "sign_test_p": 1.0
+ },
+ "far_d_gt_5": {
+  "case": {
+   "n": 24,
+   "mean_exact_recall": 0.8969907407407407,
+   "share_perfect": 0.8333333333333334,
+   "share_below_half": 0.08333333333333333,
+   "mean_confidence": 88.41666666666667,
+   "would_view_again": 0.125,
+   "reasons": {
+    "no_reread_needed": 21,
+    "confirm_current": 3
+   }
+  },
+  "control": {
+   "n": 24,
+   "mean_exact_recall": 0.9629629629629629,
+   "share_perfect": 0.9166666666666666,
+   "share_below_half": 0.041666666666666664,
+   "mean_confidence": 87.25,
+   "would_view_again": 0.0,
+   "reasons": {
+    "no_reread_needed": 24
+   }
+  },
+  "case_recall_lower_higher": [
+   4,
+   2
+  ],
+  "sign_test_p": 0.6875
+ },
+ "cost_usd": 7.004585,
+ "mean_prompt_tokens": 12161.952830188678
+}

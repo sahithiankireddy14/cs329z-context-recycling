@@ -1,67 +1,120 @@
-# Understanding context recycling in coding agents
+# Context recycling in coding agents
 
-This project studies why coding agents re-read files, repeat searches, and rerun
-commands that retrieve information they have already seen, a behavior we call
-**context recycling**. We aim to distinguish useful repetition from redundant
-retrieval, deterime what causes agents to revisit information, and explore
-changes to agent harnesses that could reduce unnecessary
-rereads.
+Coding agents often reopen files they have already viewed. We call this **context recycling**: rereading file content that has not changed since the agent last saw it. This repository asks what causes it and which harness design choices reduce it.
 
-## Midterm progress: measure step complete
+* Slides: `Context recycling in coding agents.pdf`
+* Proposal: `cs329z_project_proposal.pdf`
 
-For the midterm, we have completed the **measure** step: a pipeline that detects
-repeated file views, searches, and commands in public SWE-agent trajectories and
-compares Jev and Mistral classifications. This repository contains the
-measurement pipeline, saved results, and reproduction instructions Controlled experiments, recall probes,
-and harness interventions are next steps.
+The work has four steps. We **measure** rereads in public SWE-bench Verified trajectories, **test causes** by replaying the exact prompt before a reread with one factor changed, **probe** whether the model can still recall what it is about to reread, and **fix** the harness and run the fix end to end.
 
-## Setup
+## Main results
 
-Run from the repository root with Python 3.11+. The core package has no external
-runtime dependencies. Tests require pytest. Full data download needs AWS CLI and
-curl; fresh classifications require an OpenRouter API key.
+**Context recycling takes two forms.** When the harness removes old tool outputs, rereads are forgetting. When the harness keeps full history, rereads are zoom ins on lines the agent still knows, usually right before an edit.
+
+**1. Removing content is the largest cause.** Rereads are 2.6x as frequent when the harness had hidden the earlier view (0.293 vs. 0.113). Change in reread rate when one factor is changed (gpt-4o-mini, baseline 0.198):
+
+| Factor changed | Change |
+|---|---:|
+| Full history, no collapsing | 0.105 lower |
+| Content back with an "unchanged" note | 0.089 lower |
+| Earlier view 3x larger | 0.082 lower |
+| Repeat earlier view at end of context | 0.079 lower |
+| Delete intervening steps | 0.064 lower |
+| "Unchanged since step p" note only | 0.043 lower |
+| Restore earlier view in place only | 0.028 lower |
+
+**2. When a view is cut, recall collapses but the model stays sure.** A view still in the prompt is recalled at 0.89 (the model rates itself 100 out of 100 sure). A view cut from the prompt is recalled at 0.11, yet the model still rates itself 78. Recall does not decay with age while the view stays in the prompt (0.88 to 0.90 at every age).
+
+**3. Keeping valid file views fixes forgetting.** End to end (SWE-agent 1.1, gpt-4.1, 19 tasks), keeping each file's latest still valid view cut rereads of hidden views from 11 to 1. Of the rereads that remain, 83% are followed by an edit.
+
+**4. Summaries cause rereads, and adding views back fixes it.** Compaction at a 32k character budget (gpt-4.1, 17 tasks):
+
+| Arm | Rereads | Total cost |
+|---|---:|---:|
+| Full history | 20 | $10.1 |
+| Truncate | 35 | $6.4 |
+| Keep valid views | 94 | $6.4 |
+| Summarize | 162 | $8.7 |
+| Summarize + views | 65 | $5.4 |
+
+**5. With full history, rereads become zoom ins before edits.** Rereads per 100 file views:
+
+| Run | Exact repeats | Zoom ins |
+|---|---:|---:|
+| SWE-agent 0.x + GPT-4 Turbo (2024, last five outputs kept) | 10.8 | 2.1 |
+| SWE-agent 1.0 + Claude 4 Sonnet | 1.7 | 17.5 |
+| mini SWE-agent + Claude Opus 4.6 | 1.1 | 11.4 |
+| mini SWE-agent + GPT-5.2 | 0.0 | 2.2 |
+
+72 to 77% of mini SWE-agent zoom ins are followed by an edit within two steps. Claude Opus 4.6 recalls 0.94 of the lines it is about to zoom in on (0.98 for a control region). In 92% of probes it says it would not view the lines again, yet it rereads them in 6 of 8 cases when allowed to act.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `src/context_recycling/` | Trajectory converter, reread detector, LLM judges, replay engine, current harness parsers, CLI |
+| `scripts/` | Downloads, measurement, replay, probes, analyses, verification |
+| `e2e/` | End to end SWE-agent runs and the fix config |
+| `e2e/compaction/` | Compaction runs, arm configs, analyses and the budget sweep probe |
+| `e2e/swe_agent_history_processors.patch` | Our SWE-agent history processors (`ValidFileViewsLastN` and the compactors) |
+| `artifacts/` | Archived results: measurement (`v4`), replay (`v5`), current harnesses and end to end runs (`final`) |
+| `tests/` | Unit and regression tests |
+
+## 1. Setup
+
+You need Python 3.11 or newer. The end to end runs also need Python 3.12, Docker, the AWS CLI and an OpenRouter API key.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[dev]'
+```
+
+The SWE-agent runs use SWE-agent 1.1.0 at commit `3ea751c` with our patch:
+
+```bash
+git clone https://github.com/SWE-agent/SWE-agent.git external/SWE-agent
+git -C external/SWE-agent checkout 3ea751c087f32b16e039a2233dd6eefecef325d5
+git -C external/SWE-agent apply ../../e2e/swe_agent_history_processors.patch
+python3.12 -m venv external/SWE-agent/.venv
+external/SWE-agent/.venv/bin/pip install -e external/SWE-agent 'swebench==5.0.2'
+```
+
+For steps that call a model, copy `.env.example` to `.env` and set `OPENROUTER_API_KEY`.
+
+## 2. Verify the archived results (offline, about a minute)
+
+No API key, downloads or Docker needed.
+
+```bash
 python -m pytest -q
-```
-
-## Reproduce the saved results without API calls
-
-Verify the complete archive and saved results without API calls or data downloads:
-
-```bash
 python scripts/verify_results_v4.py
+python scripts/verify_results_v5.py
+python scripts/verify_results_final.py
 ```
 
-This verifies that the saved result files are intact, and that
-recalculating the statistics reproduces the saved results.
+These check the archive checksums, recompute the measurement and replay summaries from the saved model answers, and check the zoom in probe numbers.
 
-
-To also write the recomputed comparison to a local file:
+## 3. Recompute the end to end and compaction results (no API calls)
 
 ```bash
-mkdir -p results
-python -m context_recycling.cli compare \
-  --left artifacts/v4/sweagent_full_jev_predictions_v4.jsonl \
-  --right artifacts/v4/sweagent_full_llm_predictions_v4.jsonl \
-  --output results/recomputed_comparison_v4.json
+tar -xzf artifacts/final/e2e_runs.tar.gz
+tar -xzf artifacts/final/compaction_runs.tar.gz
+tar -xzf artifacts/final/eval_reports.tar.gz
+PY=external/SWE-agent/.venv/bin/python
+$PY e2e/analyze_e2e.py
+$PY e2e/classify_remaining_rereads.py
+$PY e2e/compaction/analyze_compaction.py --name gpt41 --arms full,truncate,valid_views,summarize,summarize_views
+git diff --exit-code e2e/
 ```
 
-The comparison should match the archived statistics exactly. Recorded latency
-and cost describe the original calls, not the offline recomputation.
+The last command confirms the regenerated summaries match the committed ones.
 
-## Rebuild the full dataset and deterministic evidence
+## 4. Rebuild the measurements from public trajectories (no API calls)
 
-Source: the public SWE-bench Verified submission `20240402_sweagent_gpt4`,
-generated by SWE-agent with `gpt-4-1106-preview`. The downloader contains the
-public S3 and official results URLs. We use all 496 available trajectories (
-this is a single older model/harness configuration).
+The 2024 SWE-agent GPT-4 run (496 trajectories):
 
 ```bash
-python -m pip install awscli
 bash scripts/download_sweagent_full.sh
 python -m context_recycling.cli convert-sweagent \
   --input-dir data/raw/sweagent_gpt4_20240402/trajs \
@@ -70,146 +123,52 @@ python -m context_recycling.cli convert-sweagent \
 python -m context_recycling.cli detect \
   --events data/processed/sweagent_gpt4_full_v4.jsonl \
   --output results/sweagent_full_candidates_v4.jsonl
-python scripts/audit_trajectory_evidence.py
-```
-
-Expected: **10,330 events and 1,545 candidates**: 585 file views, 98 searches,
-and 862 commands. The audit prints these totals as `counts.file_views`,
-`counts.searches`, and `counts.commands`, and saves them in
-`results/sweagent_full_evidence_v4_summary.json`.
-The candidate file is approximately 220 MB. Raw and processed
-data are excluded by `.gitignore` and regenerated locally.
-
-Reproduce the consensus dataset and matching-evidence groups using saved labels:
-
-```bash
-cp artifacts/v4/sweagent_full_jev_predictions_v4.jsonl results/
-cp artifacts/v4/sweagent_full_llm_predictions_v4.jsonl results/
+cp artifacts/v4/sweagent_full_*_predictions_v4.jsonl results/
 bash scripts/check_saved_v4_results.sh
+python scripts/check_history_processor.py
+python scripts/build_replay_cases.py
+python scripts/fetch_view_size_expansions.py
 ```
 
-This runs tests, validates full normalized-trajectory coverage for each candidate,
-checks prediction completeness and duplicates, and regenerates
-`results/results_v4.json`
-and the evidence groups. It requires the regenerated outputs to equal the archive.
-The commands above have been checked locally with Python 3.13.5 and pytest 9.2.0.
-
-For tmux after preparing the data and predictions:
+The current full history harnesses (Table 4 in the paper):
 
 ```bash
-tmux new-session -d -s v4-repro-check -c "$PWD" \
-  'bash scripts/check_saved_v4_results.sh > results/reproduction_check_v4.log 2>&1'
-tail -f results/reproduction_check_v4.log
+bash scripts/download_public_runs.sh
+python scripts/current_harness_rereads.py
 ```
 
-`results/reproduction_check_v4.exitcode` contains `0` on success. Finished tmux
-sessions may disappear; logs and exit codes remain.
+## 5. Rerun the experiments that call models
 
-## Run fresh classifications
+Each runner stops at its `--budget` (USD) and resumes where it left off.
 
-Create a local `.env` using `.env.example` and set `OPENROUTER_API_KEY`. Rebuild the candidate file first, then run in a fresh
-results directory to avoid mixing new API calls with archived predictions:
-
-```bash
-tmux new-session -d -s reread-v4-fresh -c "$PWD" \
-  'RUN_RESULTS_DIR=results/fresh_v4 bash scripts/run_full_classifier_comparison.sh'
-tail -f results/fresh_v4/jev_full_run_v4.log
-tail -f results/fresh_v4/llm_full_run_v4.log
-```
-
-Activate the project Python environment before starting tmux and ensure `python`
-in the session resolves to it. The script uses eight workers per classifier,
-checkpoints predictions, retries transient errors, and creates
-`results/fresh_v4/jev_vs_llm_comparison_v4.json` when both finish. Resume an
-interrupted identical experiment using the same directory. Use a new directory
-if the dataset, evidence, rubric, or model changes.
-
-Requested models: `typesafe/jev-1.14` andx
-`mistralai/mistral-small-3.2-24b-instruct`. The original returned Jev model was
-`typesafe/jev-1.14-20261014`; returned models are saved per prediction.
-Both use the same evidence and rubric; Mistral uses temperature 0. Fresh API
-outputs and costs can vary even with identical settings. Archived predictions
-provide exact reproduction of the saved numerical results.
-
-## Current saved results
-
-Both models classified **1,545 candidates**, with complete coverage and no duplicates.
-
-| Label | Jev | Mistral Small 3.2 |
-|---|---:|---:|
-| legitimate | 911 | 1313 |
-| verification | 221 | 43 |
-| redundant | 413 | 189 |
-
-Agreement: **66.21%**; Cohen's kappa: **0.269**. Consensus: **153** redundant labels across **62 trajectories**: 122 file views, 25 commands, and 6 searches.
-
-| Matching evidence within the 122 file views | Cases |
-|---|---:|
-| Same action, thought, response, full observation; no confirmed intervening edit | 21 |
-| Same observation; action or reasoning differs | 77 |
-| Unchanged overlap but newly revealed lines | 10 |
-| Changed content or confirmed edit; label needs review | 14 |
-
-The 21 strict matches span 9 trajectories: 14 are nonconsecutive and 7 adjacent. Eight use `open`; the rest use `goto` or scrolling.
-
-
-
-## Evidence and interpretation
-
-File candidates match the same file with at least five overlapping lines;
-searches match exact queries in compatible scopes; commands match exact text.
-Failed reads and advancing consecutive scrolls are excluded. Stuck scrolls are
-eligible. Each current retrieval pairs with its nearest earlier match.
-
-Candidates preserve preceding/intervening/following events, raw reasoning, and
-pre-action state. `content_unchanged` for file views compares shared numbered
-lines only. Inspect `evidence.line_delta` for newly shown and changed lines, and
-`history_line_delta` for comparison with earlier observations. Failed edit
-previews do not update file history; successful or uncertain edits invalidate
-old line coordinates. Shell writes and command dependencies are not fully tracked.
-
-The rubric labels a retrieval legitimate when it supplies useful new/changed
-information or serves a supported new purpose; verification when unchanged
-information immediately prepares an edit; redundant when already available
-information is retrieved without a supported useful purpose. Model requests
-include the recorded event sequence with per-observation character limits.
-Later actions are retrospective evidence, not information available at the time.
-The exact rubric is in `src/context_recycling/classifiers.py` and the archived
-run manifest.
-
-Matching thought text is stated reasoning equality, not proof of intent or waste.
-Different wording does not establish different goals. The logs do not prove
-live-context retention. Agreement is not accuracy, and no causal or intervention
-effect is established by this midpoint.
-
-## Files
-
-- `src/context_recycling/`: converter, detector, evidence, classifiers, CLI.
-- `tests/`: unit and regression tests.
-- `artifacts/v4/`: saved predictions, summaries, evidence audits, and experiment
-  metadata; approximately 2.3 MB.
-- `artifacts/v4/consensus_redundant_candidates_v4.jsonl`: all 153 consensus
-  candidates. `consensus_file_read_audit_v4.jsonl` contains the 122 file views
-  and their evidence groups used as the remaining project's working dataset.
-- `scripts/`: data download, experiment, checks, and result generation.
-
-Saved result artifacts:
-
-| Results | Archived source in `artifacts/v4/` |
+| Experiment | Command |
 |---|---|
-| Events and candidate counts | `sweagent_full_evidence_v4_summary.json` |
-| Classifier labels, agreement, kappa, cost | `jev_vs_llm_comparison_v4.json` |
-| Consensus counts and trajectory coverage | `consensus_file_read_audit_v4_summary.json` |
-| File-view evidence groups | `consensus_file_read_audit_v4.jsonl` |
-| Combined machine-readable results | `results_v4.json` |
-| Classification rubric and experiment metadata | `classifier_run_v4_manifest.json` |
+| LLM judges | `RUN_RESULTS_DIR=results/fresh_v4 bash scripts/run_full_classifier_comparison.sh` |
+| Cause replay (Table 2) | see below |
+| Budget sweep probe (Figure 1) | `external/SWE-agent/.venv/bin/python e2e/compaction/probe_budget_sweep.py --per-task 4 --budget 7` |
+| Fix end to end | `python e2e/run_e2e.py --budget 60` |
+| Compaction | `python e2e/compaction/run_compaction.py --name gpt41 --arms full,truncate,valid_views,summarize,summarize_views --tasks 17 --tasks-file e2e/compaction/tasks_compaction.json --budget 60` |
+| Zoom in recall probe | `python scripts/probe_current_harness.py --probe anchor --budget 15` |
+| Zoom in next action replay | `python scripts/probe_zoomin_cause.py --budget 15` |
 
-To intentionally refresh the committed archive after a validated experiment, run
-`bash scripts/package_results_v4.sh`. This overwrites the archive and regenerates
-this README; use the read-only verification command for ordinary reproduction.
+Cause replay (run `baseline` first so identical prompts reuse its answer):
 
-Working results and raw/processed data remain local. Changes to upstream data
-can change regenerated evidence. The 122 consensus file
-views are the working dataset for the remaining project, with the evidence
-groups distinguishing stronger and weaker repetition evidence. Future stages
-are controlled context changes, recall probes, and harness interventions.
+```bash
+M="--model openai/gpt-4o-mini --samples 5 --temperature 1.0"
+python scripts/run_replay_experiments.py --cases results/replay/cases.json $M --conditions baseline --budget 5
+python scripts/run_replay_experiments.py --cases results/replay/cases.json $M --budget 40 \
+  --conditions full_history,restore_prev,move_closer,remove_detour,status_note,restore_status_note,view_size
+python scripts/analyze_replay.py
+```
+
+## Where each result comes from
+
+| Result | Output file |
+|---|---|
+| Table 2 and the 2.6x | `artifacts/v5/replay_summary.json` |
+| Figure 1 | `e2e/compaction/probe_sweep_summary_gpt41.json` |
+| Fix, 11 to 1 and 83% | `e2e/remaining_rereads_gpt41.json` |
+| Table 3, compaction | `e2e/compaction/summary_gpt41.json` |
+| Table 4, zoom ins | `artifacts/final/current_harnesses/summary.json` |
+| Zoom in recall probe | `artifacts/final/current_harnesses/probe_anchor_summary.json` |
+| Zoom in next action replay | `artifacts/final/current_harnesses/zoomin_cause_runs.jsonl` |

@@ -58,7 +58,7 @@ class JevClassifier:
         self.timeout = timeout
 
     @staticmethod
-    def _compact_event(event: Any, *, content_limit: int) -> dict[str, Any]:
+    def compact_event(event: Any, *, content_limit: int) -> dict[str, Any]:
         content = event.content
         if content is not None and len(content) > content_limit:
             content = content[:content_limit] + "\n...[truncated]"
@@ -79,26 +79,26 @@ class JevClassifier:
         }
 
     @staticmethod
-    def _state(candidate: Candidate) -> dict[str, Any]:
+    def event_state(candidate: Candidate) -> dict[str, Any]:
         return {
             "candidate_id": candidate.candidate_id,
             "match_type": candidate.match_type,
             "preceding_events": [
-                JevClassifier._compact_event(event, content_limit=2_000)
+                JevClassifier.compact_event(event, content_limit=2_000)
                 for event in candidate.preceding
             ],
-            "previous_retrieval": JevClassifier._compact_event(
+            "previous_retrieval": JevClassifier.compact_event(
                 candidate.previous, content_limit=16_000
             ),
             "intervening_events": [
-                JevClassifier._compact_event(event, content_limit=2_000)
+                JevClassifier.compact_event(event, content_limit=2_000)
                 for event in candidate.intervening
             ],
-            "current_retrieval": JevClassifier._compact_event(
+            "current_retrieval": JevClassifier.compact_event(
                 candidate.current, content_limit=16_000
             ),
             "following_events": [
-                JevClassifier._compact_event(event, content_limit=2_000)
+                JevClassifier.compact_event(event, content_limit=2_000)
                 for event in candidate.following
             ],
             "derived_features": {
@@ -113,7 +113,7 @@ class JevClassifier:
     def build_payload(self, candidate: Candidate) -> dict[str, Any]:
         return {
             "model": self.model,
-            "state": self._state(candidate),
+            "state": self.event_state(candidate),
             "questions": {
                 "reread_label": {
                     "type": "choice",
@@ -231,7 +231,7 @@ class OpenRouterLLMClassifier(JevClassifier):
                         f"{label}: {criterion}" for label, criterion in LABEL_CRITERIA.items()
                     ) + " Return the required JSON only.",
                 },
-                {"role": "user", "content": json.dumps(self._state(candidate), sort_keys=True)},
+                {"role": "user", "content": json.dumps(self.event_state(candidate), sort_keys=True)},
             ],
             "response_format": {
                 "type": "json_schema",

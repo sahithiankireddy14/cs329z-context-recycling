@@ -1,4 +1,3 @@
-"""Export the saved public-data experiment outputs for inclusion in GitHub."""
 from pathlib import Path
 import hashlib
 import json

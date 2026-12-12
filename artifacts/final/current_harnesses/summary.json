@@ -1,0 +1,161 @@
+{
+ "SWE-agent 0.x + GPT-4 Turbo, Last-5 history (2024-04)": {
+  "trajectories": 496,
+  "steps": 10330,
+  "file_views": 2482,
+  "file_views_per_traj": 5.004032258064516,
+  "unparsed_bash_reads": 0,
+  "nothing_new_rereads": 320,
+  "nothing_new_per_100_views": 12.892828364222401,
+  "nothing_new_per_traj": 0.6451612903225806,
+  "trajs_with_nothing_new": 0.22782258064516128,
+  "overlap_rereads": 516,
+  "overlap_per_100_views": 20.789685737308623,
+  "repeated_line_share": 0.17870528682967093,
+  "nothing_new_distance_median": 2.0,
+  "nothing_new_distance_le2": 0.515625,
+  "nothing_new_distance_gt5": 0.30625,
+  "nothing_new_distance_gt20": 0.003125,
+  "views_by_source": {
+   "editor": 2467,
+   "bash": 15
+  },
+  "nothing_new_by_source": {
+   "editor": 319,
+   "bash": 1
+  },
+  "nothing_new_exact_repeat_share": 0.834375,
+  "nothing_new_lines_median": 100.0
+ },
+ "SWE-agent 1.0 + Claude 4 Sonnet (2025-05)": {
+  "trajectories": 500,
+  "steps": 30861,
+  "file_views": 5252,
+  "file_views_per_traj": 10.504,
+  "unparsed_bash_reads": 52,
+  "nothing_new_rereads": 1008,
+  "nothing_new_per_100_views": 19.192688499619194,
+  "nothing_new_per_traj": 2.016,
+  "trajs_with_nothing_new": 0.828,
+  "overlap_rereads": 1263,
+  "overlap_per_100_views": 24.047981721249048,
+  "repeated_line_share": 0.06529914438730877,
+  "nothing_new_distance_median": 9.0,
+  "nothing_new_distance_le2": 0.1597222222222222,
+  "nothing_new_distance_gt5": 0.6736111111111112,
+  "nothing_new_distance_gt20": 0.1736111111111111,
+  "views_by_source": {
+   "editor": 5234,
+   "bash": 18
+  },
+  "nothing_new_by_source": {
+   "editor": 1008
+  },
+  "nothing_new_exact_repeat_share": 0.08928571428571429,
+  "nothing_new_lines_median": 14.5
+ },
+ "mini-SWE-agent 2.0 + Claude Opus 4.6 (2026-02)": {
+  "trajectories": 500,
+  "steps": 14466,
+  "file_views": 3644,
+  "file_views_per_traj": 7.288,
+  "unparsed_bash_reads": 527,
+  "nothing_new_rereads": 454,
+  "nothing_new_per_100_views": 12.458836443468716,
+  "nothing_new_per_traj": 0.908,
+  "trajs_with_nothing_new": 0.608,
+  "overlap_rereads": 604,
+  "overlap_per_100_views": 16.575192096597146,
+  "repeated_line_share": 0.09337442633541042,
+  "nothing_new_distance_median": 4.0,
+  "nothing_new_distance_le2": 0.3303964757709251,
+  "nothing_new_distance_gt5": 0.42731277533039647,
+  "nothing_new_distance_gt20": 0.0947136563876652,
+  "views_by_source": {
+   "bash": 3644
+  },
+  "nothing_new_by_source": {
+   "bash": 454
+  },
+  "nothing_new_exact_repeat_share": 0.08590308370044053,
+  "nothing_new_lines_median": 15.0
+ },
+ "mini-SWE-agent 2.0 + GPT-5.2 high (2026-02)": {
+  "trajectories": 500,
+  "steps": 17520,
+  "file_views": 4525,
+  "file_views_per_traj": 9.05,
+  "unparsed_bash_reads": 181,
+  "nothing_new_rereads": 101,
+  "nothing_new_per_100_views": 2.2320441988950277,
+  "nothing_new_per_traj": 0.202,
+  "trajs_with_nothing_new": 0.17,
+  "overlap_rereads": 263,
+  "overlap_per_100_views": 5.8121546961325965,
+  "repeated_line_share": 0.028761996372096883,
+  "nothing_new_distance_median": 7,
+  "nothing_new_distance_le2": 0.22772277227722773,
+  "nothing_new_distance_gt5": 0.6039603960396039,
+  "nothing_new_distance_gt20": 0.15841584158415842,
+  "views_by_source": {
+   "bash": 4525
+  },
+  "nothing_new_by_source": {
+   "bash": 101
+  },
+  "nothing_new_exact_repeat_share": 0.0,
+  "nothing_new_lines_median": 61
+ },
+ "OpenHands + Claude Opus 4.5 (2025-11)": {
+  "trajectories": 489,
+  "steps": 26558,
+  "file_views": 5225,
+  "file_views_per_traj": 10.685071574642127,
+  "unparsed_bash_reads": 0,
+  "nothing_new_rereads": 993,
+  "nothing_new_per_100_views": 19.004784688995215,
+  "nothing_new_per_traj": 2.0306748466257667,
+  "trajs_with_nothing_new": 0.852760736196319,
+  "overlap_rereads": 1340,
+  "overlap_per_100_views": 25.645933014354068,
+  "repeated_line_share": 0.08406518646793246,
+  "nothing_new_distance_median": 13,
+  "nothing_new_distance_le2": 0.06948640483383686,
+  "nothing_new_distance_gt5": 0.8328298086606244,
+  "nothing_new_distance_gt20": 0.29607250755287007,
+  "views_by_source": {
+   "editor": 5225
+  },
+  "nothing_new_by_source": {
+   "editor": 993
+  },
+  "nothing_new_exact_repeat_share": 0.10976837865055387,
+  "nothing_new_lines_median": 27
+ },
+ "OpenHands + Claude Opus 4.5 (2025-11) [strict: any shell step may edit]": {
+  "trajectories": 489,
+  "steps": 26558,
+  "file_views": 5225,
+  "file_views_per_traj": 10.685071574642127,
+  "unparsed_bash_reads": 0,
+  "nothing_new_rereads": 46,
+  "nothing_new_per_100_views": 0.8803827751196173,
+  "nothing_new_per_traj": 0.09406952965235174,
+  "trajs_with_nothing_new": 0.081799591002045,
+  "overlap_rereads": 137,
+  "overlap_per_100_views": 2.6220095693779903,
+  "repeated_line_share": 0.006486177252767642,
+  "nothing_new_distance_median": 1.0,
+  "nothing_new_distance_le2": 0.8913043478260869,
+  "nothing_new_distance_gt5": 0.0,
+  "nothing_new_distance_gt20": 0.0,
+  "views_by_source": {
+   "editor": 5225
+  },
+  "nothing_new_by_source": {
+   "editor": 46
+  },
+  "nothing_new_exact_repeat_share": 0.0,
+  "nothing_new_lines_median": 20.5
+ }
+}
