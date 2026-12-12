@@ -97,7 +97,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--budget", type=float, default=15.0)
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--offline", action="store_true")
     args = ap.parse_args()
+    if args.offline:
+        archive = ROOT / "artifacts/final/current_harnesses"
+        OUT.mkdir(parents=True, exist_ok=True)
+        cases = json.loads((archive / "probe_cases.json").read_text())
+        rows = [json.loads(line) for line in (archive / "zoomin_cause_runs.jsonl").read_text().splitlines()]
+        summarize(rows, len(cases))
+        return
     cases = json.loads((OUT / "probe_cases.json").read_text())
     runs = OUT / "zoomin_cause_runs.jsonl"
     rows = [json.loads(l) for l in runs.read_text().splitlines()] if runs.exists() else []
@@ -138,7 +146,10 @@ def summarize(rows, n_cases):
     for r in rows:
         by.setdefault(r["case_index"], {})[r["cond"]] = r
     full = [v for v in by.values() if all(c in v for c in CONDITIONS)]
-    out = {"cases_all_conditions": len(full), "cost_usd": sum(r.get("cost_usd") or 0 for r in rows), "by_condition": {}}
+    out = {"cases_all_conditions": len(full), "cost_usd": sum(r.get("cost_usd") or 0 for r in rows), "by_condition": {}, "runs_by_condition": {}}
+    for c in CONDITIONS:
+        acts = [r["action"] for r in rows if r["cond"] == c]
+        out["runs_by_condition"][c] = {"runs": len(acts), "reread_target": acts.count("view_target")}
     for c in CONDITIONS:
         acts = [v[c]["action"] for v in full]
         out["by_condition"][c] = {a: acts.count(a) for a in sorted(set(acts))} | {"reread_share": acts.count("view_target") / len(acts) if acts else None}

@@ -53,12 +53,7 @@ def points(arm, iid, rng, per_task):
     return history, out
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--budget", type=float, default=6.0)
-    ap.add_argument("--per-task", type=int, default=2)
-    ap.add_argument("--dry", action="store_true")
-    args = ap.parse_args()
+def collect(args, out_path) -> None:
     rng = random.Random(329)
     tasks = json.loads((OUT / "tasks_compaction.json").read_text())["tasks"][:10]
     jobs = []
@@ -81,8 +76,7 @@ def main() -> None:
     if args.dry:
         from collections import Counter
         print(Counter((j["cond"], j["hidden"]) for j in jobs), sum(sum(len(m["content"]) for m in j["messages"]) for j in jobs) / 4 / 1e6, "M tokens")
-        return
-    out_path = OUT / "probe_sweep_runs_gpt41.jsonl"
+        raise SystemExit
     keyf = lambda j: (j["iid"], j["src"], j["step"], j["cond"])
     done = {keyf(r) for r in map(json.loads, out_path.read_text().splitlines())} if out_path.exists() else set()
     key, lock, spent = api_key(), threading.Lock(), [0.0]
@@ -101,6 +95,18 @@ def main() -> None:
     with ThreadPoolExecutor(4) as pool:
         for fut in as_completed([pool.submit(run, j) for j in jobs]):
             fut.result()
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--budget", type=float, default=6.0)
+    ap.add_argument("--per-task", type=int, default=2)
+    ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--offline", action="store_true")
+    args = ap.parse_args()
+    out_path = OUT / "probe_sweep_runs_gpt41.jsonl"
+    if not args.offline:
+        collect(args, out_path)
     rows = [json.loads(l) for l in out_path.read_text().splitlines()]
 
     def agg(rs):

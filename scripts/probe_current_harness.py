@@ -22,6 +22,7 @@ from run_replay_experiments import ENDPOINT, api_key
 
 RUN = ROOT / "data/raw/current/20260217_mini-v2.0.0_claude-4-6-opus/trajs"
 OUT = ROOT / "results/current_harnesses"
+ARCHIVE = ROOT / "artifacts/final/current_harnesses"
 MODEL = "anthropic/claude-opus-4.6"
 BASH_TOOL = [{"type": "function", "function": {
     "name": "bash", "description": "Execute a bash command",
@@ -241,8 +242,16 @@ def main() -> None:
     ap.add_argument("--estimate-only", action="store_true")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--probe", choices=["lines", "anchor"], default="lines")
+    ap.add_argument("--offline", action="store_true")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
+    name = "probe_runs.jsonl" if args.probe == "lines" else "probe_anchor_runs.jsonl"
+    if args.offline:
+        rows = [json.loads(line) for line in (ARCHIVE / name).read_text().splitlines()]
+        summary = analyze(rows)
+        (OUT / ("probe_summary.json" if args.probe == "lines" else "probe_anchor_summary.json")).write_text(json.dumps(summary, indent=1))
+        print(json.dumps(summary, indent=1))
+        return
     cases_path = OUT / "probe_cases.json"
     if cases_path.exists():
         cases = json.loads(cases_path.read_text())
