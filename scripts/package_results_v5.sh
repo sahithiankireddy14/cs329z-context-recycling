@@ -12,7 +12,6 @@ for file in cases.json fileview_index.json view_size_expansions.json swebench_ve
 done
 gzip -9 -n -c "$src/replay_runs.jsonl" > "$dst/replay_runs.jsonl.gz"
 gzip -9 -n -c "$src/runs_gpt4omini_t1.jsonl" > "$dst/runs_gpt4omini_t1.jsonl.gz"
-cp results/annotation/annotation_sheet.csv results/annotation/annotation_packet.md "$dst/"
 
 python scripts/analyze_replay.py --offline --runs "$dst/replay_runs.jsonl.gz" "$dst/runs_gpt4omini_t1.jsonl.gz" \
   --cases "$dst/cases.json" --index "$dst/fileview_index.json" --output-dir "$dst/offline" >/dev/null

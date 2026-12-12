@@ -2,7 +2,7 @@
 
 Coding agents often reopen files they have already viewed. We call this context recycling, which means rereading file content that has not changed since the agent last saw it. This project asks what causes it and which harness design choices reduce it.
 
-The slides are in `Context recycling in coding agents.pdf` and the proposal is in `cs329z_project_proposal.pdf`.
+The slides are in [Context recycling in coding agents.pdf](<Context recycling in coding agents.pdf>) and the proposal is in [cs329z_project_proposal.pdf](cs329z_project_proposal.pdf). All saved model outputs, agent runs and result files are in the [artifacts](artifacts/) folder.
 
 The work has four steps. We measure rereads in public SWE-bench Verified trajectories. We test causes by replaying the exact prompt before a reread with one factor changed. We probe whether the model can still recall what it is about to reread. We then change the harness and run the change end to end.
 
